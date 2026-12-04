@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { renkler, yazilar } from '../tema';
 
 export default function DetayEkrani({ route }) {
   // Liste ekranından navigate('Detay', { album }) ile gönderilen kayıt
@@ -7,7 +8,7 @@ export default function DetayEkrani({ route }) {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{album.collectionName}</Text>
-      <Text style={styles.sanatci}>{album.artistName}</Text>
+      <Text style={styles.sanatci}>{album.artistName.toUpperCase()}</Text>
     </View>
   );
 }
@@ -15,16 +16,22 @@ export default function DetayEkrani({ route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: renkler.krem,
     alignItems: 'center',
     justifyContent: 'center',
+    padding: 24,
   },
   title: {
-    fontSize: 22,
-    fontWeight: 'bold',
+    fontFamily: yazilar.baslik,
+    fontSize: 28,
+    color: renkler.murekkep,
+    textAlign: 'center',
   },
   sanatci: {
-    fontSize: 16,
-    color: 'gray',
-    marginTop: 4,
+    fontFamily: yazilar.etiket,
+    fontSize: 12,
+    letterSpacing: 1,
+    color: renkler.murekkepSoluk,
+    marginTop: 8,
   },
 });

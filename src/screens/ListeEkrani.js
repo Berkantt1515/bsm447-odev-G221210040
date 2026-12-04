@@ -1,38 +1,206 @@
-import { StyleSheet, Text, View, Pressable } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View, FlatList, Image, Pressable, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { renkler, yazilar } from '../tema';
+
+const API_ADRESI = 'https://itunes.apple.com/search?limit=25&term=jazz&entity=album';
 
 export default function ListeEkrani({ navigation }) {
-  return (
-    <View style={styles.container}>
-      <Text>Caz albümleri burada listelenecek.</Text>
+  // state: değişince ekranın yeniden çizildiği değişkenler
+  const [albumler, setAlbumler] = useState([]); // API'den gelen albümler
+  const [yukleniyor, setYukleniyor] = useState(true); // veri bekleniyor mu?
+  const [hata, setHata] = useState(null); // hata mesajı (yoksa null)
 
-      {/* GEÇİCİ: Detay ekranının çalıştığını görmek için. Liste gelince silinecek. */}
+  // useEffect + boş dizi [] → ekran ilk açıldığında bir kez çalışır
+  useEffect(() => {
+    veriyiGetir();
+  }, []);
+
+  async function veriyiGetir() {
+    try {
+      const cevap = await fetch(API_ADRESI); // isteği gönder, cevabı bekle
+      const veri = await cevap.json(); // cevabı JSON'dan nesneye çevir
+      setAlbumler(veri.results); // albümler "results" dizisinin içinde
+    } catch (e) {
+      setHata('Plaklar getirilemedi. İnternet bağlantını kontrol et.');
+    } finally {
+      setYukleniyor(false); // başarılı da olsa hatalı da olsa yükleme bitti
+    }
+  }
+
+  // Listedeki her satırın nasıl görüneceği
+  // index: satırın sırası (0, 1, 2 …)
+  function satiriCiz({ item, index }) {
+    const sira = String(index + 1).padStart(2, '0'); // 1 → "01"
+    const yil = item.releaseDate.slice(0, 4); // "2026-09-25T07:00:00Z" → "2026"
+
+    return (
       <Pressable
-        style={styles.dugme}
-        onPress={() =>
-          navigation.navigate('Detay', {
-            album: { collectionName: 'Deneme Albümü', artistName: 'Deneme Sanatçı' },
-          })
-        }
+        onPress={() => navigation.navigate('Detay', { album: item })}
+        style={({ pressed }) => [styles.satir, pressed && styles.satirBasili]}
       >
-        <Text style={styles.dugmeYazi}>Örnek detayı aç</Text>
+        <Text style={styles.sira}>{sira}</Text>
+
+        {/* Kılıfından yarı çıkmış plak: önce siyah daire, üstüne kapak */}
+        <View style={styles.kapakAlani}>
+          <View style={styles.plak}>
+            <View style={styles.plakGobek} />
+          </View>
+          <Image source={{ uri: item.artworkUrl100 }} style={styles.kapak} />
+        </View>
+
+        <View style={styles.yazilar}>
+          <Text style={styles.albumAdi} numberOfLines={2}>
+            {item.collectionName}
+          </Text>
+          <Text style={styles.sanatci} numberOfLines={1}>
+            {item.artistName.toUpperCase()}
+          </Text>
+          <Text style={styles.bilgi}>
+            {yil} · {item.primaryGenreName}
+          </Text>
+        </View>
       </Pressable>
-    </View>
+    );
+  }
+
+  if (yukleniyor) {
+    return (
+      <View style={styles.orta}>
+        <ActivityIndicator size="large" color={renkler.pirinc} />
+        <Text style={styles.ortaYazi}>PLAKLAR GETİRİLİYOR…</Text>
+      </View>
+    );
+  }
+
+  if (hata) {
+    return (
+      <View style={styles.orta}>
+        <Text style={styles.ortaYazi}>{hata}</Text>
+      </View>
+    );
+  }
+
+  return (
+    // SafeAreaView: içeriği telefonun saat/çentik bölgesinin altından başlatır
+    <SafeAreaView style={styles.ekran} edges={['top']}>
+      <FlatList
+        data={albumler}
+        // keyExtractor: her satıra benzersiz bir anahtar verir (metin olmalı)
+        keyExtractor={(item) => item.collectionId.toString()}
+        renderItem={satiriCiz}
+        // Listenin en üstünde, listeyle birlikte kayan başlık
+        ListHeaderComponent={
+          <View style={styles.ust}>
+            <Text style={styles.ustEtiket}>CAZ ALBÜMLERİ · iTUNES</Text>
+            <Text style={styles.ustBaslik}>Raf</Text>
+          </View>
+        }
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  ekran: {
+    flex: 1,
+    backgroundColor: renkler.krem,
+  },
+  orta: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: renkler.krem,
+    padding: 24,
   },
-  dugme: {
-    backgroundColor: '#E0A526',
-    padding: 12,
-    borderRadius: 8,
-    marginTop: 16,
+  ortaYazi: {
+    fontFamily: yazilar.etiket,
+    color: renkler.murekkepSoluk,
+    marginTop: 12,
+    textAlign: 'center',
   },
-  dugmeYazi: {
-    fontWeight: 'bold',
+  ust: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12,
+    borderBottomWidth: 2,
+    borderBottomColor: renkler.murekkep,
+  },
+  ustEtiket: {
+    fontFamily: yazilar.etiket,
+    fontSize: 11,
+    letterSpacing: 3,
+    color: renkler.bordo,
+  },
+  ustBaslik: {
+    fontFamily: yazilar.baslik,
+    fontSize: 56,
+    color: renkler.murekkep,
+    lineHeight: 62,
+  },
+  satir: {
+    flexDirection: 'row', // numara, kapak ve yazılar yan yana
+    alignItems: 'center',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: renkler.cizgi,
+  },
+  satirBasili: {
+    backgroundColor: renkler.kremKoyu,
+  },
+  sira: {
+    fontFamily: yazilar.etiketKalin,
+    fontSize: 13,
+    color: renkler.pirinc,
+    width: 28,
+  },
+  kapakAlani: {
+    width: 92, // kapak (68) + dışarı taşan plak payı
+    height: 68,
+  },
+  plak: {
+    position: 'absolute',
+    left: 26,
+    top: 2,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: renkler.murekkep,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  plakGobek: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: renkler.bordo,
+  },
+  kapak: {
+    width: 68,
+    height: 68,
+  },
+  yazilar: {
+    flex: 1, // kalan genişliği kapla
+    marginLeft: 10,
+  },
+  albumAdi: {
+    fontFamily: yazilar.baslik,
+    fontSize: 18,
+    color: renkler.murekkep,
+    lineHeight: 22,
+  },
+  sanatci: {
+    fontFamily: yazilar.etiket,
+    fontSize: 11,
+    letterSpacing: 1,
+    color: renkler.murekkepSoluk,
+    marginTop: 4,
+  },
+  bilgi: {
+    fontFamily: yazilar.etiket,
+    fontSize: 11,
+    color: renkler.bordo,
+    marginTop: 2,
   },
 });
