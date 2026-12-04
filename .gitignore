@@ -39,3 +39,8 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# editör / yapay zekâ araç ayarları (depoya girmesin)
+.claude/
+AGENTS.md
+CLAUDE.md
