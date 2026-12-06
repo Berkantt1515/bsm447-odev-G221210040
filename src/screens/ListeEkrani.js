@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, FlatList, Image, Pressable, ActivityIndicator } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  FlatList,
+  Image,
+  Pressable,
+  ActivityIndicator,
+  TextInput,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { renkler, yazilar } from '../tema';
 
 const API_ADRESI = 'https://itunes.apple.com/search?limit=25&term=jazz&entity=album';
@@ -10,6 +20,15 @@ export default function ListeEkrani({ navigation }) {
   const [albumler, setAlbumler] = useState([]); // API'den gelen albümler
   const [yukleniyor, setYukleniyor] = useState(true); // veri bekleniyor mu?
   const [hata, setHata] = useState(null); // hata mesajı (yoksa null)
+  const [arama, setArama] = useState(''); // arama kutusuna yazılan metin
+
+  // Aramaya uyan albümler. Asıl dizi (albumler) hiç değişmez, sadece süzülmüş kopyası gösterilir.
+  // toLowerCase: iki tarafı da küçük harfe çevirip karşılaştırır → büyük/küçük harf fark etmez
+  const aranan = arama.trim().toLowerCase();
+  const gorunenler = albumler.filter(
+    (album) =>
+      album.collectionName.toLowerCase().includes(aranan) || album.artistName.toLowerCase().includes(aranan),
+  );
 
   // useEffect + boş dizi [] → ekran ilk açıldığında bir kez çalışır
   useEffect(() => {
@@ -84,18 +103,39 @@ export default function ListeEkrani({ navigation }) {
   return (
     // SafeAreaView: içeriği telefonun saat/çentik bölgesinin altından başlatır
     <SafeAreaView style={styles.ekran} edges={['top']}>
+      {/* Başlık ve arama kutusu sabit durur, altındaki liste kayar */}
+      <View style={styles.ust}>
+        <Text style={styles.ustEtiket}>CAZ ALBÜMLERİ · iTUNES</Text>
+        <Text style={styles.ustBaslik}>Raf</Text>
+
+        <View style={styles.aramaKutusu}>
+          <Ionicons name="search" size={18} color={renkler.murekkep} />
+          <TextInput
+            style={styles.aramaYazi}
+            value={arama} // kutuda görünen metin state'ten gelir
+            onChangeText={setArama} // her harf yazıldığında state güncellenir
+            placeholder="Albüm ya da sanatçı ara…"
+            placeholderTextColor={renkler.murekkepSoluk}
+            autoCorrect={false}
+          />
+          {/* Kutuda yazı varsa ✕ düğmesi görünür, basınca kutu boşalır */}
+          {arama.length > 0 && (
+            <Pressable onPress={() => setArama('')} hitSlop={10}>
+              <Ionicons name="close" size={18} color={renkler.murekkep} />
+            </Pressable>
+          )}
+        </View>
+      </View>
+
       <FlatList
-        data={albumler}
+        data={gorunenler}
         // keyExtractor: her satıra benzersiz bir anahtar verir (metin olmalı)
         keyExtractor={(item) => item.collectionId.toString()}
         renderItem={satiriCiz}
-        // Listenin en üstünde, listeyle birlikte kayan başlık
-        ListHeaderComponent={
-          <View style={styles.ust}>
-            <Text style={styles.ustEtiket}>CAZ ALBÜMLERİ · iTUNES</Text>
-            <Text style={styles.ustBaslik}>Raf</Text>
-          </View>
-        }
+        // klavye açıkken de satıra tek dokunuşla basılabilsin
+        keyboardShouldPersistTaps="handled"
+        // liste boşsa (aramaya uyan yoksa) bu gösterilir
+        ListEmptyComponent={<Text style={styles.bosYazi}>Bu aramaya uyan plak yok.</Text>}
       />
     </SafeAreaView>
   );
@@ -137,6 +177,29 @@ const styles = StyleSheet.create({
     fontSize: 56,
     color: renkler.murekkep,
     lineHeight: 62,
+  },
+  aramaKutusu: {
+    flexDirection: 'row', // büyüteç, yazı alanı ve ✕ yan yana
+    alignItems: 'center',
+    backgroundColor: renkler.kremKoyu,
+    borderWidth: 2,
+    borderColor: renkler.murekkep,
+    paddingHorizontal: 12,
+    marginTop: 8,
+  },
+  aramaYazi: {
+    flex: 1,
+    fontFamily: yazilar.etiket,
+    fontSize: 14,
+    color: renkler.murekkep,
+    paddingVertical: 10,
+    marginLeft: 8,
+  },
+  bosYazi: {
+    fontFamily: yazilar.etiket,
+    color: renkler.murekkepSoluk,
+    textAlign: 'center',
+    marginTop: 40,
   },
   satir: {
     flexDirection: 'row', // numara, kapak ve yazılar yan yana
