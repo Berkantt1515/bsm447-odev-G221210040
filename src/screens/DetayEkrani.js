@@ -1,9 +1,30 @@
-import { StyleSheet, Text, View, Image, ScrollView } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View, Image, ScrollView, Pressable } from 'react-native';
 import { renkler, yazilar } from '../tema';
+import { kayitliMi, kaydet, kayittanCikar } from '../depo';
 
 export default function DetayEkrani({ route }) {
   // Liste ekranından navigate('Detay', { album }) ile gönderilen kayıt
   const { album } = route.params;
+
+  // Bu albüm rafta (kayıtlı) mı? Düğmenin yazısı buna göre değişir.
+  const [kayitli, setKayitli] = useState(false);
+
+  // Ekran açılınca albümün kayıtlı olup olmadığını depodan öğren
+  useEffect(() => {
+    kayitliMi(album.collectionId).then(setKayitli);
+  }, []);
+
+  // Düğmeye basınca: kayıtlıysa çıkar, değilse kaydet
+  async function dugmeyeBasildi() {
+    if (kayitli) {
+      await kayittanCikar(album.collectionId);
+      setKayitli(false);
+    } else {
+      await kaydet(album);
+      setKayitli(true);
+    }
+  }
 
   // Büyük kapak: adresteki "100x100bb" kısmını "600x600bb" yapınca iTunes büyük görseli verir
   const buyukKapak = album.artworkUrl100.replace('100x100bb', '600x600bb');
@@ -40,6 +61,23 @@ export default function DetayEkrani({ route }) {
 
       <Text style={styles.baslik}>{album.collectionName}</Text>
       <Text style={styles.sanatci}>{album.artistName.toUpperCase()}</Text>
+
+      {/* Kaydet / Kaydedilenlerden çıkar düğmesi (arkasındaki siyah blok gölge) */}
+      <View style={styles.dugmeKutusu}>
+        <View style={styles.dugmeGolge} />
+        <Pressable
+          onPress={dugmeyeBasildi}
+          style={({ pressed }) => [
+            styles.dugme,
+            kayitli && styles.dugmeKayitli, // kayıtlıysa koyu renk
+            pressed && styles.dugmeBasili,
+          ]}
+        >
+          <Text style={[styles.dugmeYazi, kayitli && styles.dugmeYaziKayitli]}>
+            {kayitli ? 'RAFTAN ÇIKAR  ✕' : 'RAFA KALDIR  +'}
+          </Text>
+        </Pressable>
+      </View>
 
       <View style={styles.tablo}>
         {bilgiler.map((satir) => (
@@ -114,8 +152,42 @@ const styles = StyleSheet.create({
     color: renkler.bordo,
     marginTop: 6,
   },
+  dugmeKutusu: {
+    marginTop: 20,
+    marginRight: 5, // gölge sağdan taşmasın
+  },
+  dugmeGolge: {
+    position: 'absolute',
+    top: 5,
+    left: 5,
+    right: -5,
+    bottom: -5,
+    backgroundColor: renkler.murekkep,
+  },
+  dugme: {
+    backgroundColor: renkler.pirinc,
+    borderWidth: 2,
+    borderColor: renkler.murekkep,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  dugmeKayitli: {
+    backgroundColor: renkler.bordo,
+  },
+  dugmeBasili: {
+    transform: [{ translateX: 5 }, { translateY: 5 }],
+  },
+  dugmeYazi: {
+    fontFamily: yazilar.etiketKalin,
+    fontSize: 15,
+    letterSpacing: 1,
+    color: renkler.murekkep,
+  },
+  dugmeYaziKayitli: {
+    color: renkler.krem,
+  },
   tablo: {
-    marginTop: 24,
+    marginTop: 28,
     borderTopWidth: 2,
     borderTopColor: renkler.murekkep,
   },

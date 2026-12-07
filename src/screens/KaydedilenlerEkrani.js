@@ -1,17 +1,62 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { StyleSheet, Text, View, FlatList, Image, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
 import { renkler, yazilar } from '../tema';
+import { kayitlariGetir } from '../depo';
 
-export default function KaydedilenlerEkrani() {
+export default function KaydedilenlerEkrani({ navigation }) {
+  const [kayitlar, setKayitlar] = useState([]);
+
+  // useFocusEffect: sekmeye her gelindiğinde çalışır (useEffect sadece ilk açılışta çalışırdı).
+  // Böylece Detay'da kaydedip geri dönünce liste hemen güncellenir.
+  useFocusEffect(
+    useCallback(() => {
+      kayitlariGetir().then(setKayitlar);
+    }, []),
+  );
+
+  function satiriCiz({ item, index }) {
+    return (
+      <Pressable
+        onPress={() => navigation.navigate('Detay', { album: item })}
+        style={({ pressed }) => [styles.satir, pressed && styles.satirBasili]}
+      >
+        <Text style={styles.sira}>{String(index + 1).padStart(2, '0')}</Text>
+        <Image source={{ uri: item.artworkUrl100 }} style={styles.kapak} />
+        <View style={styles.yazilar}>
+          <Text style={styles.albumAdi} numberOfLines={1}>
+            {item.collectionName}
+          </Text>
+          <Text style={styles.sanatci} numberOfLines={1}>
+            {item.artistName.toUpperCase()}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={renkler.murekkepSoluk} />
+      </Pressable>
+    );
+  }
+
   return (
     <SafeAreaView style={styles.ekran} edges={['top']}>
       <View style={styles.ust}>
-        <Text style={styles.ustEtiket}>SENİN SEÇTİKLERİN</Text>
+        <Text style={styles.ustEtiket}>SENİN SEÇTİKLERİN · {kayitlar.length} PLAK</Text>
         <Text style={styles.ustBaslik}>Rafım</Text>
       </View>
-      <View style={styles.orta}>
-        <Text style={styles.ortaYazi}>Kaydettiğin plaklar burada duracak.</Text>
-      </View>
+
+      <FlatList
+        data={kayitlar}
+        keyExtractor={(item) => item.collectionId.toString()}
+        renderItem={satiriCiz}
+        ListEmptyComponent={
+          <View style={styles.bos}>
+            <Ionicons name="disc-outline" size={56} color={renkler.cizgi} />
+            <Text style={styles.bosYazi}>Rafın henüz boş.</Text>
+            <Text style={styles.bosAlt}>Beğendiğin plağın sayfasında "Rafa kaldır"a bas.</Text>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -40,13 +85,63 @@ const styles = StyleSheet.create({
     color: renkler.murekkep,
     lineHeight: 62,
   },
-  orta: {
-    flex: 1,
+  satir: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: renkler.cizgi,
   },
-  ortaYazi: {
+  satirBasili: {
+    backgroundColor: renkler.kremKoyu,
+  },
+  sira: {
+    fontFamily: yazilar.etiketKalin,
+    fontSize: 13,
+    color: renkler.pirinc,
+    width: 28,
+  },
+  kapak: {
+    width: 52,
+    height: 52,
+    borderWidth: 1,
+    borderColor: renkler.murekkep,
+  },
+  yazilar: {
+    flex: 1,
+    marginLeft: 12,
+    marginRight: 8,
+  },
+  albumAdi: {
+    fontFamily: yazilar.baslik,
+    fontSize: 17,
+    color: renkler.murekkep,
+  },
+  sanatci: {
     fontFamily: yazilar.etiket,
+    fontSize: 11,
+    letterSpacing: 1,
     color: renkler.murekkepSoluk,
+    marginTop: 2,
+  },
+  bos: {
+    alignItems: 'center',
+    marginTop: 80,
+    paddingHorizontal: 40,
+  },
+  bosYazi: {
+    fontFamily: yazilar.baslik,
+    fontSize: 24,
+    color: renkler.murekkep,
+    marginTop: 12,
+  },
+  bosAlt: {
+    fontFamily: yazilar.etiket,
+    fontSize: 12,
+    color: renkler.murekkepSoluk,
+    textAlign: 'center',
+    marginTop: 6,
+    lineHeight: 18,
   },
 });
