@@ -6,7 +6,7 @@
 | **Konu ve varyant** | K26 Albüm Rafı · a) Caz |
 | **API** | https://itunes.apple.com/search?limit=25&term=jazz&entity=album |
 | **Ek kural** | 4 · Silerken onay |
-| **Kalıcı veri yöntemi** | _(eklenecek)_ |
+| **Kalıcı veri yöntemi** | AsyncStorage (`@react-native-async-storage/async-storage`): kaydedilen albümler JSON metni olarak `kaydedilenler` anahtarında saklanır |
 
 ## Ekran görüntüleri
 
