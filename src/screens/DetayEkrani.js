@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, Image, ScrollView, Pressable } from 'react-native';
+import { StyleSheet, Text, View, Image, ScrollView, Pressable, Alert } from 'react-native';
 import { renkler, yazilar } from '../tema';
 import { kayitliMi, kaydet, kayittanCikar } from '../depo';
 
@@ -15,11 +15,21 @@ export default function DetayEkrani({ route }) {
     kayitliMi(album.collectionId).then(setKayitli);
   }, []);
 
-  // Düğmeye basınca: kayıtlıysa çıkar, değilse kaydet
+  // Düğmeye basınca: kayıtlıysa önce sor, sonra çıkar; değilse kaydet
   async function dugmeyeBasildi() {
     if (kayitli) {
-      await kayittanCikar(album.collectionId);
-      setKayitli(false);
+      // Ek kural 4: çıkarmadan önce onay iste. "Vazgeç"e basılırsa hiçbir şey yapılmaz.
+      Alert.alert('Emin misiniz?', `"${album.collectionName}" rafından çıkarılsın mı?`, [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Çıkar',
+          style: 'destructive',
+          onPress: async () => {
+            await kayittanCikar(album.collectionId);
+            setKayitli(false);
+          },
+        },
+      ]);
     } else {
       await kaydet(album);
       setKayitli(true);

@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View, FlatList, Image, Pressable } from 'react-native';
+import { StyleSheet, Text, View, FlatList, Image, Pressable, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { renkler, yazilar } from '../tema';
-import { kayitlariGetir } from '../depo';
+import { kayitlariGetir, kayittanCikar } from '../depo';
 
 export default function KaydedilenlerEkrani({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
@@ -16,6 +16,22 @@ export default function KaydedilenlerEkrani({ navigation }) {
       kayitlariGetir().then(setKayitlar);
     }, []),
   );
+
+  // Ek kural 4: Kaydedilenlerden çıkarırken "Emin misiniz?" diye sor.
+  // "Vazgeç" → hiçbir şey olmaz, kayıt kalır. "Çıkar" → depodan sil ve listeyi yenile.
+  function cikarmayiSor(album) {
+    Alert.alert('Emin misiniz?', `"${album.collectionName}" rafından çıkarılsın mı?`, [
+      { text: 'Vazgeç', style: 'cancel' },
+      {
+        text: 'Çıkar',
+        style: 'destructive',
+        onPress: async () => {
+          await kayittanCikar(album.collectionId);
+          setKayitlar(await kayitlariGetir());
+        },
+      },
+    ]);
+  }
 
   function satiriCiz({ item, index }) {
     return (
@@ -33,7 +49,10 @@ export default function KaydedilenlerEkrani({ navigation }) {
             {item.artistName.toUpperCase()}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={20} color={renkler.murekkepSoluk} />
+        {/* Raftan çıkar düğmesi: satıra değil sadece bu simgeye basınca onay sorulur */}
+        <Pressable onPress={() => cikarmayiSor(item)} hitSlop={12} style={styles.silDugme}>
+          <Ionicons name="close" size={20} color={renkler.bordo} />
+        </Pressable>
       </Pressable>
     );
   }
@@ -124,6 +143,14 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     color: renkler.murekkepSoluk,
     marginTop: 2,
+  },
+  silDugme: {
+    width: 34,
+    height: 34,
+    borderWidth: 2,
+    borderColor: renkler.bordo,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bos: {
     alignItems: 'center',
