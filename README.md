@@ -14,5 +14,5 @@ _(eklenecek)_
 
 ## Bağlantılar
 
-- APK: _(eklenecek)_
+- APK: [Caz Albüm Rafı · Android APK](https://expo.dev/artifacts/eas/2AxeqyzMvlL3uWmlv204ZC_LLUe2MNgJ1TjCa_wN0XQ.apk) (EAS Build, `preview` profili · [derleme sayfası](https://expo.dev/accounts/salihberkant/projects/bsm447-odev-g221210040/builds/f181c0d0-6f79-431f-abc1-58648e142ec0))
 - Ekran kaydı: _(eklenecek)_
