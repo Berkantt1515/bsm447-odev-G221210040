@@ -10,6 +10,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.g221210040.cazalbumrafi",
       "adaptiveIcon": {
         "backgroundColor": "#6E1E1E",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -29,7 +30,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#6E1E1E"
         }
-      ]
+      ],
+      "expo-status-bar"
     ]
   }
 }
