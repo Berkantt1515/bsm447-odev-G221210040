@@ -1,5 +1,7 @@
 # Caz Albüm Rafı · BSM447 Dönem Ödevi
 
+iTunes'taki caz albümlerini listeleyen, arayan ve beğenilenleri telefonda saklayan React Native + Expo uygulaması.
+
 | | |
 |---|---|
 | **Öğrenci no** | G221210040 |
@@ -10,9 +12,44 @@
 
 ## Ekran görüntüleri
 
-_(eklenecek)_
+| Liste | Detay | Kaydedilenler |
+|---|---|---|
+| ![Liste ekranı](docs/liste.jpg) | ![Detay ekranı](docs/detay.jpg) | ![Kaydedilenler ekranı](docs/kaydedilenler.jpg) |
 
 ## Bağlantılar
 
 - APK: [Caz Albüm Rafı · Android APK](https://expo.dev/artifacts/eas/2AxeqyzMvlL3uWmlv204ZC_LLUe2MNgJ1TjCa_wN0XQ.apk) (EAS Build, `preview` profili · [derleme sayfası](https://expo.dev/accounts/salihberkant/projects/bsm447-odev-g221210040/builds/f181c0d0-6f79-431f-abc1-58648e142ec0))
 - Ekran kaydı: _(eklenecek)_
+
+## Ekranlar ve özellikler
+
+- **Liste (Raf):** Albümler uygulama açılınca `fetch` + `useEffect` ile API'den çekilir ve `FlatList` ile gösterilir (`keyExtractor`: `collectionId`). Üstteki arama kutusu albüm ve sanatçı adına göre büyük/küçük harf duyarsız süzer.
+- **Detay:** Seçilen albüm `route.params` ile gelir. Kapak 600x600 boyutunda gösterilir (`100x100bb` → `600x600bb`), çıkış yılı `releaseDate` alanından ayıklanır, fiyat para birimiyle yazılır. "Rafa kaldır / Raftan çıkar" düğmesi buradadır.
+- **Kaydedilenler (Rafım):** Kaydedilen albümler AsyncStorage'dan okunur; uygulama kapatılıp açılınca yerinde durur. Bir kayda dokununca aynı Detay ekranı açılır.
+- **Ek kural 4:** Kaydedilenlerden çıkarırken (Detay'daki düğme ya da Rafım'daki ✕) "Emin misiniz?" diye sorulur; "Vazgeç" seçilirse kayıt kalır.
+- **Navigasyon:** React Navigation · Liste ve Kaydedilenler alt sekmelerde (Bottom Tab), Detay bunların üstünde Stack ile açılır.
+
+## Çalıştırma
+
+```bash
+npm install
+npx expo start
+```
+
+Telefondaki Expo Go ile QR kod okutulur. APK üretimi:
+
+```bash
+npx eas-cli@latest build -p android --profile preview
+```
+
+## Dosya yapısı
+
+```
+App.js                         navigasyon (Stack + Bottom Tab), yazı tiplerinin yüklenmesi
+src/tema.js                    renkler ve yazı tipleri
+src/depo.js                    AsyncStorage ile kaydet / çıkar / listele
+src/screens/KarsilamaEkrani.js açılış ekranı (dönen plak)
+src/screens/ListeEkrani.js     API'den liste + arama
+src/screens/DetayEkrani.js     albüm ayrıntısı + kaydet düğmesi
+src/screens/KaydedilenlerEkrani.js kaydedilen albümler + silerken onay
+```
