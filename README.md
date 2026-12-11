@@ -14,12 +14,12 @@ iTunes'taki caz albümlerini listeleyen, arayan ve beğenilenleri telefonda sakl
 
 | Liste | Detay | Kaydedilenler |
 |---|---|---|
-| ![Liste ekranı](docs/liste.jpg) | ![Detay ekranı](docs/detay.jpg) | ![Kaydedilenler ekranı](docs/kaydedilenler.jpg) |
+| <img src="docs/liste.jpg" alt="Liste ekranı" width="240"> | <img src="docs/detay.jpg" alt="Detay ekranı" width="240"> | <img src="docs/kaydedilenler.jpg" alt="Kaydedilenler ekranı" width="240"> |
 
 ## Bağlantılar
 
 - APK: [Caz Albüm Rafı · Android APK](https://expo.dev/artifacts/eas/2AxeqyzMvlL3uWmlv204ZC_LLUe2MNgJ1TjCa_wN0XQ.apk) (EAS Build, `preview` profili · [derleme sayfası](https://expo.dev/accounts/salihberkant/projects/bsm447-odev-g221210040/builds/f181c0d0-6f79-431f-abc1-58648e142ec0))
-- Ekran kaydı: _(eklenecek)_
+- Ekran kaydı (34 sn): [docs/ekran-kaydi.mp4](docs/ekran-kaydi.mp4): karşılama → liste → arama → detay → rafa kaldırma → Rafım → silerken onay (Vazgeç / Çıkar)
 
 ## Ekranlar ve özellikler
 
