@@ -21,10 +21,11 @@ export async function kayitliMi(collectionId) {
   return liste.some((album) => album.collectionId === collectionId);
 }
 
-// Albümü listeye ekler
+// Albümü kayıt tarihiyle birlikte listenin en başına ekler (en yeni en üstte)
 export async function kaydet(album) {
   const liste = await kayitlariGetir();
-  await kayitlariYaz([...liste, album]); // eski liste + yeni albüm
+  const yeniKayit = { ...album, kayitTarihi: new Date().toISOString() }; // albümün kopyası + tarih
+  await kayitlariYaz([yeniKayit, ...liste]); // yeni albüm + eski liste
 }
 
 // Albümü listeden çıkarır

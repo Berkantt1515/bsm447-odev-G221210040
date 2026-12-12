@@ -36,12 +36,14 @@ export default function ListeEkrani({ navigation }) {
   }, []);
 
   async function veriyiGetir() {
+    setHata(null); // "Tekrar dene"ye basıldıysa eski hatayı temizle
+    setYukleniyor(true); // gösterge yeniden dönsün
     try {
       const cevap = await fetch(API_ADRESI); // isteği gönder, cevabı bekle
       const veri = await cevap.json(); // cevabı JSON'dan nesneye çevir
       setAlbumler(veri.results); // albümler "results" dizisinin içinde
     } catch (e) {
-      setHata('Plaklar getirilemedi. İnternet bağlantını kontrol et.');
+      setHata('Bağlantı yok. Plaklar getirilemedi, internetini kontrol edip tekrar dene.');
     } finally {
       setYukleniyor(false); // başarılı da olsa hatalı da olsa yükleme bitti
     }
@@ -95,7 +97,18 @@ export default function ListeEkrani({ navigation }) {
   if (hata) {
     return (
       <View style={styles.orta}>
+        <Ionicons name="cloud-offline-outline" size={48} color={renkler.bordo} />
         <Text style={styles.ortaYazi}>{hata}</Text>
+        {/* Uygulamayı kapatıp açmaya gerek kalmadan isteği yeniden gönderir */}
+        <View style={styles.tekrarKutusu}>
+          <View style={styles.tekrarGolge} />
+          <Pressable
+            onPress={veriyiGetir}
+            style={({ pressed }) => [styles.tekrarDugme, pressed && styles.tekrarDugmeBasili]}
+          >
+            <Text style={styles.tekrarYazi}>TEKRAR DENE ↻</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
@@ -158,6 +171,33 @@ const styles = StyleSheet.create({
     color: renkler.murekkepSoluk,
     marginTop: 12,
     textAlign: 'center',
+  },
+  tekrarKutusu: {
+    marginTop: 24,
+  },
+  tekrarGolge: {
+    position: 'absolute', // düğmenin arkasında, 4 piksel sağ altta duran siyah blok
+    top: 4,
+    left: 4,
+    right: -4,
+    bottom: -4,
+    backgroundColor: renkler.murekkep,
+  },
+  tekrarDugme: {
+    backgroundColor: renkler.pirinc,
+    borderWidth: 2,
+    borderColor: renkler.murekkep,
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+  },
+  tekrarDugmeBasili: {
+    transform: [{ translateX: 4 }, { translateY: 4 }], // basınca gölgenin üstüne iner
+  },
+  tekrarYazi: {
+    fontFamily: yazilar.etiketKalin,
+    fontSize: 14,
+    letterSpacing: 2,
+    color: renkler.murekkep,
   },
   ust: {
     paddingHorizontal: 20,

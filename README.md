@@ -23,9 +23,9 @@ iTunes'taki caz albümlerini listeleyen, arayan ve beğenilenleri telefonda sakl
 
 ## Ekranlar ve özellikler
 
-- **Liste (Raf):** Albümler uygulama açılınca `fetch` + `useEffect` ile API'den çekilir ve `FlatList` ile gösterilir (`keyExtractor`: `collectionId`). Üstteki arama kutusu albüm ve sanatçı adına göre büyük/küçük harf duyarsız süzer.
+- **Liste (Raf):** Albümler uygulama açılınca `fetch` + `useEffect` ile API'den çekilir ve `FlatList` ile gösterilir (`keyExtractor`: `collectionId`). Üstteki arama kutusu albüm ve sanatçı adına göre büyük/küçük harf duyarsız süzer. İnternet yoksa "Bağlantı yok" mesajı ve "Tekrar dene" düğmesi çıkar.
 - **Detay:** Seçilen albüm `route.params` ile gelir. Kapak 600x600 boyutunda gösterilir (`100x100bb` → `600x600bb`), çıkış yılı `releaseDate` alanından ayıklanır, fiyat para birimiyle yazılır. "Rafa kaldır / Raftan çıkar" düğmesi buradadır.
-- **Kaydedilenler (Rafım):** Kaydedilen albümler AsyncStorage'dan okunur; uygulama kapatılıp açılınca yerinde durur. Bir kayda dokununca aynı Detay ekranı açılır.
+- **Kaydedilenler (Rafım):** Kaydedilen albümler AsyncStorage'dan okunur; uygulama kapatılıp açılınca yerinde durur. En son kaydedilen en üstte durur ve altında kayıt tarihi ("12.12.2026 14:05") yazar. Bir kayda dokununca aynı Detay ekranı açılır.
 - **Ek kural 4:** Kaydedilenlerden çıkarırken (Detay'daki düğme ya da Rafım'daki ✕) "Emin misiniz?" diye sorulur; "Vazgeç" seçilirse kayıt kalır.
 - **Navigasyon:** React Navigation · Liste ve Kaydedilenler alt sekmelerde (Bottom Tab), Detay bunların üstünde Stack ile açılır.
 

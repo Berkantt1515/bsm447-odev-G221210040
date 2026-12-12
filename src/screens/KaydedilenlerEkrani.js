@@ -6,6 +6,13 @@ import { Ionicons } from '@expo/vector-icons';
 import { renkler, yazilar } from '../tema';
 import { kayitlariGetir, kayittanCikar } from '../depo';
 
+// "2026-12-12T11:05:00.000Z" → "12.12.2026 14:05" (telefonun saat dilimine göre)
+function tarihiYaz(isoMetin) {
+  const t = new Date(isoMetin);
+  const iki = (sayi) => String(sayi).padStart(2, '0'); // 5 → "05"
+  return `${iki(t.getDate())}.${iki(t.getMonth() + 1)}.${t.getFullYear()} ${iki(t.getHours())}:${iki(t.getMinutes())}`;
+}
+
 export default function KaydedilenlerEkrani({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
 
@@ -48,6 +55,8 @@ export default function KaydedilenlerEkrani({ navigation }) {
           <Text style={styles.sanatci} numberOfLines={1}>
             {item.artistName.toUpperCase()}
           </Text>
+          {/* Tarih eklenmeden önce kaydedilmiş albümlerde kayitTarihi yok, o zaman gösterme */}
+          {item.kayitTarihi ? <Text style={styles.tarih}>{tarihiYaz(item.kayitTarihi)}</Text> : null}
         </View>
         {/* Raftan çıkar düğmesi: satıra değil sadece bu simgeye basınca onay sorulur */}
         <Pressable onPress={() => cikarmayiSor(item)} hitSlop={12} style={styles.silDugme}>
@@ -143,6 +152,12 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     color: renkler.murekkepSoluk,
     marginTop: 2,
+  },
+  tarih: {
+    fontFamily: yazilar.etiket,
+    fontSize: 10,
+    color: renkler.bordo,
+    marginTop: 3,
   },
   silDugme: {
     width: 34,
