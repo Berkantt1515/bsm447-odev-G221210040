@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View, Image, ScrollView, Pressable, Alert } from 'react-native';
+import { StyleSheet, Text, View, Image, ScrollView, Pressable } from 'react-native';
 import { renkler, yazilar } from '../tema';
 import { kayitliMi, kaydet, kayittanCikar } from '../depo';
+import OnayPenceresi from '../components/OnayPenceresi';
 
 export default function DetayEkrani({ route }) {
   // Liste ekranından navigate('Detay', { album }) ile gönderilen kayıt
@@ -9,6 +10,7 @@ export default function DetayEkrani({ route }) {
 
   // Bu albüm rafta (kayıtlı) mı? Düğmenin yazısı buna göre değişir.
   const [kayitli, setKayitli] = useState(false);
+  const [onayAcik, setOnayAcik] = useState(false); // "Emin misiniz?" penceresi açık mı?
 
   // Ekran açılınca albümün kayıtlı olup olmadığını depodan öğren
   useEffect(() => {
@@ -19,21 +21,18 @@ export default function DetayEkrani({ route }) {
   async function dugmeyeBasildi() {
     if (kayitli) {
       // Ek kural 4: çıkarmadan önce onay iste. "Vazgeç"e basılırsa hiçbir şey yapılmaz.
-      Alert.alert('Emin misiniz?', `"${album.collectionName}" rafından çıkarılsın mı?`, [
-        { text: 'Vazgeç', style: 'cancel' },
-        {
-          text: 'Çıkar',
-          style: 'destructive',
-          onPress: async () => {
-            await kayittanCikar(album.collectionId);
-            setKayitli(false);
-          },
-        },
-      ]);
+      setOnayAcik(true);
     } else {
       await kaydet(album);
       setKayitli(true);
     }
+  }
+
+  // Onay penceresinde "Çıkar"a basılınca
+  async function cikarmayiOnayla() {
+    await kayittanCikar(album.collectionId);
+    setKayitli(false);
+    setOnayAcik(false);
   }
 
   // Büyük kapak: adresteki "100x100bb" kısmını "600x600bb" yapınca iTunes büyük görseli verir
@@ -100,6 +99,13 @@ export default function DetayEkrani({ route }) {
 
       {/* Telif yazısı varsa göster, yoksa hiçbir şey çizme */}
       {album.copyright ? <Text style={styles.telif}>{album.copyright}</Text> : null}
+
+      {/* Pencere açıkken albümü, kapalıyken null veriyoruz */}
+      <OnayPenceresi
+        album={onayAcik ? album : null}
+        onVazgec={() => setOnayAcik(false)}
+        onCikar={cikarmayiOnayla}
+      />
     </ScrollView>
   );
 }

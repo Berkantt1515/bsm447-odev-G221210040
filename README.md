@@ -26,7 +26,7 @@ iTunes'taki caz albümlerini listeleyen, arayan ve beğenilenleri telefonda sakl
 - **Liste (Raf):** Albümler uygulama açılınca `fetch` + `useEffect` ile API'den çekilir ve `FlatList` ile gösterilir (`keyExtractor`: `collectionId`). Üstteki arama kutusu albüm ve sanatçı adına göre büyük/küçük harf duyarsız süzer. İnternet yoksa "Bağlantı yok" mesajı ve "Tekrar dene" düğmesi çıkar.
 - **Detay:** Seçilen albüm `route.params` ile gelir. Kapak 600x600 boyutunda gösterilir (`100x100bb` → `600x600bb`), çıkış yılı `releaseDate` alanından ayıklanır, fiyat para birimiyle yazılır. "Rafa kaldır / Raftan çıkar" düğmesi buradadır.
 - **Kaydedilenler (Rafım):** Kaydedilen albümler AsyncStorage'dan okunur; uygulama kapatılıp açılınca yerinde durur. En son kaydedilen en üstte durur ve altında kayıt tarihi ("12.12.2026 14:05") yazar. Bir kayda dokununca aynı Detay ekranı açılır.
-- **Ek kural 4:** Kaydedilenlerden çıkarırken (Detay'daki düğme ya da Rafım'daki ✕) "Emin misiniz?" diye sorulur; "Vazgeç" seçilirse kayıt kalır.
+- **Ek kural 4:** Kaydedilenlerden çıkarırken (Detay'daki düğme ya da Rafım'daki ✕) "Emin misiniz?" diye sorulur; "Vazgeç" seçilirse kayıt kalır. Soru telefonun hazır penceresiyle değil, uygulamanın tasarımına uygun kendi `Modal` penceremizle (`OnayPenceresi`) sorulur.
 - **Navigasyon:** React Navigation · Liste ve Kaydedilenler alt sekmelerde (Bottom Tab), Detay bunların üstünde Stack ile açılır.
 
 ## Çalıştırma
@@ -52,4 +52,5 @@ src/screens/KarsilamaEkrani.js açılış ekranı (dönen plak)
 src/screens/ListeEkrani.js     API'den liste + arama
 src/screens/DetayEkrani.js     albüm ayrıntısı + kaydet düğmesi
 src/screens/KaydedilenlerEkrani.js kaydedilen albümler + silerken onay
+src/components/OnayPenceresi.js   tasarıma uygun "Emin misiniz?" penceresi (Modal)
 ```

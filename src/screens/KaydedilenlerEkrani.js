@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View, FlatList, Image, Pressable, Alert } from 'react-native';
+import { StyleSheet, Text, View, FlatList, Image, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { renkler, yazilar } from '../tema';
 import { kayitlariGetir, kayittanCikar } from '../depo';
+import OnayPenceresi from '../components/OnayPenceresi';
 
 // "2026-12-12T11:05:00.000Z" → "12.12.2026 14:05" (telefonun saat dilimine göre)
 function tarihiYaz(isoMetin) {
@@ -15,6 +16,7 @@ function tarihiYaz(isoMetin) {
 
 export default function KaydedilenlerEkrani({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]);
+  const [silinecek, setSilinecek] = useState(null); // onay penceresinde sorulan albüm (yoksa null)
 
   // useFocusEffect: sekmeye her gelindiğinde çalışır (useEffect sadece ilk açılışta çalışırdı).
   // Böylece Detay'da kaydedip geri dönünce liste hemen güncellenir.
@@ -25,19 +27,16 @@ export default function KaydedilenlerEkrani({ navigation }) {
   );
 
   // Ek kural 4: Kaydedilenlerden çıkarırken "Emin misiniz?" diye sor.
-  // "Vazgeç" → hiçbir şey olmaz, kayıt kalır. "Çıkar" → depodan sil ve listeyi yenile.
+  // ✕'e basınca albüm state'e yazılır → onay penceresi açılır.
   function cikarmayiSor(album) {
-    Alert.alert('Emin misiniz?', `"${album.collectionName}" rafından çıkarılsın mı?`, [
-      { text: 'Vazgeç', style: 'cancel' },
-      {
-        text: 'Çıkar',
-        style: 'destructive',
-        onPress: async () => {
-          await kayittanCikar(album.collectionId);
-          setKayitlar(await kayitlariGetir());
-        },
-      },
-    ]);
+    setSilinecek(album);
+  }
+
+  // "Çıkar" → depodan sil, listeyi yenile, pencereyi kapat
+  async function cikarmayiOnayla() {
+    await kayittanCikar(silinecek.collectionId);
+    setKayitlar(await kayitlariGetir());
+    setSilinecek(null);
   }
 
   function satiriCiz({ item, index }) {
@@ -85,6 +84,9 @@ export default function KaydedilenlerEkrani({ navigation }) {
           </View>
         }
       />
+
+      {/* "Vazgeç" → sadece pencere kapanır, kayıt yerinde kalır */}
+      <OnayPenceresi album={silinecek} onVazgec={() => setSilinecek(null)} onCikar={cikarmayiOnayla} />
     </SafeAreaView>
   );
 }
