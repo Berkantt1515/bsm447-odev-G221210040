@@ -18,7 +18,7 @@ iTunes'taki caz albümlerini listeleyen, arayan ve beğenilenleri telefonda sakl
 
 ## Bağlantılar
 
-- APK: [Caz Albüm Rafı · Android APK](https://expo.dev/artifacts/eas/2AxeqyzMvlL3uWmlv204ZC_LLUe2MNgJ1TjCa_wN0XQ.apk) (EAS Build, `preview` profili · [derleme sayfası](https://expo.dev/accounts/salihberkant/projects/bsm447-odev-g221210040/builds/f181c0d0-6f79-431f-abc1-58648e142ec0))
+- APK: [Caz Albüm Rafı 1.1.0 · Android APK](https://expo.dev/artifacts/eas/npjYkXn_Sb5yXAgfyIk5NiJluOEWnaxvz1C0jei9b7M.apk) (EAS Build, `preview` profili · [derleme sayfası](https://expo.dev/accounts/salihberkant/projects/bsm447-odev-g221210040/builds/77ab6463-183a-4215-b480-b4cf0160afb5))
 - Ekran kaydı (34 sn): [docs/ekran-kaydi.mp4](docs/ekran-kaydi.mp4): karşılama → liste → arama → detay → rafa kaldırma → Rafım → silerken onay (Vazgeç / Çıkar)
 
 ## Ekranlar ve özellikler
