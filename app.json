@@ -2,7 +2,7 @@
   "expo": {
     "name": "Caz Albüm Rafı",
     "slug": "bsm447-odev-g221210040",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,6 +11,7 @@
     },
     "android": {
       "package": "com.g221210040.cazalbumrafi",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#6E1E1E",
         "foregroundImage": "./assets/android-icon-foreground.png",
